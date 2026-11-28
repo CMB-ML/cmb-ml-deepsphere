@@ -101,14 +101,14 @@ class DeterministicTrainingExecutor(BaseDeepSphereModelExecutor):
             )
             logger.info(f"Inspecting data for {valid_split.name} split: ")
             self.inspect_data(valid_dataloader)
-            loss_record_headers = ["epoch", "train_loss", "valid_loss"]
+            loss_record_headers = ["Epoch", "Training Loss", "Validation Loss"]
         else:
             logger.info(f"No validation split found. Training without validation.")
             logger.info(
                 f"This is not recommended. Consider adding a validation split in the pipeline configuration file."
             )
             valid_dataloader = None
-            loss_record_headers = ["epoch", "train_loss"]
+            loss_record_headers = ["Epoch", "Training Loss"]
 
         model = self.make_model().to(self.device)
 
