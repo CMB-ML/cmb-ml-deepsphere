@@ -23,6 +23,7 @@ from cmbml.core import (
     LogMaker,
 )
 from cmbml.analysis.ex import (
+    MakePredPowerSpectrumExecutor,
     BundleTrueExecutor,
     BundlePredExecutor,
     GetPolyDegreeExecutor,
@@ -50,6 +51,8 @@ def main(cfg):
     log_maker.log_procedure_to_hydra(source_script=__file__)
 
     pipeline_context = PipelineContext(cfg, log_maker)
+
+    pipeline_context.add_pipe(MakePredPowerSpectrumExecutor)
 
     # Spectrum preparation
     pipeline_context.add_pipe(BundleTrueExecutor)
