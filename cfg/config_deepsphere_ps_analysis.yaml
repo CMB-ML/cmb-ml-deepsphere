@@ -1,0 +1,17 @@
+defaults:
+  - config_deepsphere
+  - override pipeline: assembly_deepsphere_ps_analysis
+  - _self_
+
+model:
+  cleaning:
+    cleaning_model: DeepSphere
+    do_smooth: true
+    sm_epoch: "best"
+    sm_score_ell_max: 430
+
+  analysis:
+    lcut: 430
+    beam_type:
+      _target_: cmbml.utils.physics_beam.NoBeam
+      _partial_: true
