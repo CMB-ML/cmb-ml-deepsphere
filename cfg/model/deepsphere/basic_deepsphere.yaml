@@ -1,6 +1,6 @@
 defaults:
   - network: base_settings
-  - analysis/beam_type: xform_beam
+  - analysis/beam_type: deepsphere_beam
   - _self_
 
 scaling: meanstdv_global
