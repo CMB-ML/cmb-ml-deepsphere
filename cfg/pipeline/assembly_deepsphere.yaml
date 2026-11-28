@@ -1,6 +1,12 @@
 defaults:
-  - _self_
   - assembly_sim
-  - pipe_model_deepsphere
   - pipe_prep_sims
+  - pipe_model_deepsphere
   - pipe_model_analysis
+  - pipe_ps_bundling
+  - pipe_ps_metrics
+  - _self_
+
+bundle_pred:
+  assets_in:
+    ps: {stage: make_pred_ps, orig_name: auto_pred}
