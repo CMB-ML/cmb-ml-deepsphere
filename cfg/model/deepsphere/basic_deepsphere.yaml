@@ -1,5 +1,6 @@
 defaults:
   - network: base_settings
+  - analysis/beam_type: xform_beam
   - _self_
 
 scaling: meanstdv_global
