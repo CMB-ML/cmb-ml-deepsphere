@@ -16,6 +16,26 @@ from deepsphere_unet import (
     DeterministicTrainingExecutor,
     PredictionExecutor,
 )
+from cmbml.analysis.ex import (
+    CommonRealPostExecutor,
+    CommonPredPostExecutor,
+    ShowSimsPostExecutor,
+    PixelAnalysisExecutor,
+    PixelSummaryExecutor,
+    PixelSummaryFigsExecutor,
+    MakePredPowerSpectrumExecutor,
+    LossPlotExecutor,
+    MakePredPowerSpectrumExecutor,
+    BundleTrueExecutor,
+    BundlePredExecutor,
+    GetPolyDegreeExecutor,
+    BundleSmoothExecutor,
+    MakeMeanSpectrumExecutor,
+    GetPerEllMetricsExecutor,
+    GetScalarMetricsExecutor,
+    GetPerSimMetricsExecutor,
+    GetScalarUncertaintyExecutor,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -26,8 +46,44 @@ def run_deepsphere(cfg):
     logger.debug(f"Running {__name__} in {__file__}")
 
     pipes = [
+        # Model preparation
+        # CheckGPULoadExecutor,  # Partial implementation in Training
+        # ModelInitExecutor,     # Removed, to re-add if doing hyperparameter search
+
+        # Training
         DeterministicTrainingExecutor,
+
+        # Inference
         PredictionExecutor,
+        # PostprocessExecutor,  # Removed
+
+        # Training diagnostics
+        LossPlotExecutor,
+
+        # Power spectrum generation
+        # MaskCreatorExecutor,
+        MakePredPowerSpectrumExecutor,
+
+        # Power spectrum preparation
+        # BundleTrueExecutor,
+        BundlePredExecutor,
+        GetPolyDegreeExecutor,
+        BundleSmoothExecutor,
+
+        # Power spectrum evaluation
+        # MakeMeanSpectrumExecutor,
+        GetPerEllMetricsExecutor,
+        GetScalarMetricsExecutor,
+        GetPerSimMetricsExecutor,
+        GetScalarUncertaintyExecutor,
+
+        # Pixel-space analysis
+        # CommonRealPostExecutor,
+        # CommonPredPostExecutor,
+        # ShowSimsPostExecutor,
+        # PixelAnalysisExecutor,
+        # PixelSummaryExecutor,
+        # PixelSummaryFigsExecutor,
     ]
     run(cfg, pipes)
 
