@@ -19,6 +19,15 @@ hydra:
     dir            : Logs/${now:%Y-%m-%d-%H-%M-%S}
   verbose          : false
 
+model:
+  cleaning:
+    cleaning_model: DeepSphere
+    do_smooth: true
+    sm_epoch: "best"
+    sm_score_ell_max: 430
+
+  analysis:
+    lcut: 430
 
 # Settings below this point are used for interpolation.
 # These are not to be used directly in the python
