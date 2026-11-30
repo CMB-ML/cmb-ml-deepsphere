@@ -22,8 +22,8 @@ train:
   start_valid            : ${num_epochs_d_valid}
 
   # Checkpointing
-  checkpoint_every       : 5
-  extra_check            : [1, 2, 3, 7]
+  checkpoint_every       : 1
+  extra_check            : []
   restart_epoch          : null
 train_bayesian:
   device                 : null  # Goes to None in python
