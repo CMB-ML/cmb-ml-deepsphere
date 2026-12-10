@@ -2,8 +2,23 @@ make_laplacians:
   assets_out:
     laplacians:
       handler: LaplacianHandler
-      path_template: "{src_root}/DeepSphere/Laplacians/nside${scenario.nside}_depth${model.deepsphere.network.depth}_${model.deepsphere.network.laplacian_type}.pt"
+      path_template: "{src_root}/DeepSphere/Laplacians/nside${scenario.nside}_depth${model.network.depth}_${model.network.laplacian_type}.pt"
   assets_in: {}
+  make_stage_log: False
+
+check_model_size:
+  assets_in:
+    laplacians: {stage: make_laplacians}
+  make_stage_log: False
+
+model_init:
+  assets_out:
+    model:
+      handler: PyTorchModel
+      path_template: "{root}/{dataset}/${prep_working_dir}{stage}/base_deepsphere_{model_num}.pth"
+  assets_in:
+    laplacians: {stage: make_laplacians}
+  dir_name: F_Model_Init
   make_stage_log: False
 
 train:
@@ -19,6 +34,7 @@ train:
       path_template: "{root}/{dataset}/{working}{stage}/loss_record.csv"
   assets_in:
     model: {stage: train}
+    initial_model: {stage: model_init, orig_name: model}
     cmb_map: {stage: data_preprocess}
     obs_maps: {stage: data_preprocess}
     scalar_stats: {stage: get_data_stats}

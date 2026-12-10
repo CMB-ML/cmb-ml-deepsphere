@@ -8,6 +8,7 @@ from omegaconf import DictConfig
 from cmbml.core import BaseStageExecutor, Asset
 
 from deepsphere_unet.deepsphere.laplacian import get_laplacians
+from deepsphere_unet.laplacian_handler import LaplacianHandler  # Import for typing hint
 
 
 logger = logging.getLogger(__name__)
@@ -18,10 +19,11 @@ class MakeLaplaciansExecutor(BaseStageExecutor):
         super().__init__(cfg, "make_laplacians")
 
         self.nside = cfg.scenario.nside
-        self.depth = cfg.model.deepsphere.network.depth
-        self.laplacian_type = cfg.model.deepsphere.network.laplacian_type
+        self.depth = cfg.model.network.depth
+        self.laplacian_type = cfg.model.network.laplacian_type
 
         self.out_laplacians: Asset = self.assets_out["laplacians"]
+        out_laplacians_handler: LaplacianHandler
 
         if not hp.isnsideok(self.nside, nest=True):
             raise ValueError(f"Invalid NESTED Nside: {self.nside}")

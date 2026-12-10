@@ -1,9 +1,12 @@
 defaults:
   - network: base_settings
-  - analysis/beam_type: deepsphere_beam
   - _self_
 
 scaling: meanstdv_global
+model_seed: "model_seed_{model_num}"
+gpu_check:
+  only: false
+  optimizer_steps: 2
 train:
   # Execution
   device                 : null
@@ -16,13 +19,18 @@ train:
   # Optimization
   optimizer              : Adam
   loss                   : L1Loss
-  learning_rate          : 0.001
+  learning_rate          : 3.0e-4
+  scheduler              : null
+  learning_rate_min      : 1e-6
+  seed_template          : "training_seed_{model_num}"
+  eval_seed_template     : "training_eval_seed_{model_num}"
+  num_loader_workers     : 0
   batch_size             : 1
   n_epochs               : ${num_epochs_deterministic}
   start_valid            : ${num_epochs_d_valid}
 
   # Checkpointing
-  checkpoint_every       : 1
+  checkpoint_every       : 25
   extra_check            : []
   restart_epoch          : null
 train_bayesian:

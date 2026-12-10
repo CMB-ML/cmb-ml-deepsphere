@@ -13,9 +13,12 @@ import hydra
 from cmbml.core import PipelineContext, LogMaker
 
 from deepsphere_unet import (
+    CheckGPULoadExecutor,
+    ModelInitExecutor,
     DeterministicTrainingExecutor,
     PredictionExecutor,
 )
+from cmbml.sim_stats.ex import CheckPreprocessingExecutor
 from cmbml.analysis.ex import (
     CommonRealPostExecutor,
     CommonPredPostExecutor,
@@ -25,7 +28,6 @@ from cmbml.analysis.ex import (
     PixelSummaryFigsExecutor,
     MakePredPowerSpectrumExecutor,
     LossPlotExecutor,
-    MakePredPowerSpectrumExecutor,
     BundleTrueExecutor,
     BundlePredExecutor,
     GetPolyDegreeExecutor,
@@ -45,41 +47,42 @@ logger = logging.getLogger(__name__)
 def run_deepsphere(cfg):
     logger.debug(f"Running {__name__} in {__file__}")
 
+    if cfg.model.gpu_check.only:
+        run(cfg, [CheckGPULoadExecutor])
+        return
+
     pipes = [
         # Model preparation
-        # CheckGPULoadExecutor,  # Partial implementation in Training
-        # ModelInitExecutor,     # Removed, to re-add if doing hyperparameter search
+        CheckPreprocessingExecutor,
+        ModelInitExecutor,
 
-        # Training
+        # Training and diagnostics
         DeterministicTrainingExecutor,
-
-        # Inference
-        PredictionExecutor,
-        # PostprocessExecutor,  # Removed
-
-        # Training diagnostics
         LossPlotExecutor,
 
-        # Power spectrum generation
+        # Inference (direct RING FITS output)
+        PredictionExecutor,
+
+        # Power spectrum generation (shared mask must already exist)
         # MaskCreatorExecutor,
         MakePredPowerSpectrumExecutor,
 
-        # Power spectrum preparation
+        # Power spectrum preparation (deferred)
         # BundleTrueExecutor,
-        BundlePredExecutor,
-        GetPolyDegreeExecutor,
-        BundleSmoothExecutor,
+        # BundlePredExecutor,
+        # GetPolyDegreeExecutor,
+        # BundleSmoothExecutor,
 
-        # Power spectrum evaluation
+        # Power spectrum evaluation (deferred)
         # MakeMeanSpectrumExecutor,
-        GetPerEllMetricsExecutor,
-        GetScalarMetricsExecutor,
-        GetPerSimMetricsExecutor,
-        GetScalarUncertaintyExecutor,
+        # GetPerEllMetricsExecutor,
+        # GetScalarMetricsExecutor,
+        # GetPerSimMetricsExecutor,
+        # GetScalarUncertaintyExecutor,
 
         # Pixel-space analysis
         # CommonRealPostExecutor,
-        # CommonPredPostExecutor,
+        CommonPredPostExecutor,
         # ShowSimsPostExecutor,
         # PixelAnalysisExecutor,
         # PixelSummaryExecutor,
@@ -104,7 +107,8 @@ def run(cfg, pipes):
         raise
     finally:
         logger.info("Pipeline completed.")
-        log_maker.copy_hydra_run_to_dataset_log()
+        if not cfg.model.gpu_check.only:
+            log_maker.copy_hydra_run_to_dataset_log()
 
 
 if __name__ == "__main__":

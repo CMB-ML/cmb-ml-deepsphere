@@ -37,13 +37,13 @@ class BayesianPredictionExecutor(BayesianDeepSphereModelExecutor):
         model_precision = 'float'
         self.dtype = self.dtype_mapping[model_precision]
 
-        self.choose_device(cfg.model.deepsphere.predict.device)
+        self.choose_device(cfg.model.predict.device)
         if self.device == "mps": # MPS is not supported for sparse models
             logger.info(f"MPS is not supported for sparse models. Using CPU.")
             self.choose_device("cpu")
         
-        self.batch_size = cfg.model.deepsphere.predict_bayesian.batch_size
-        self.mc_samples = cfg.model.deepsphere.predict_bayesian.mc_samples
+        self.batch_size = cfg.model.predict_bayesian.batch_size
+        self.mc_samples = cfg.model.predict_bayesian.mc_samples
 
     def execute(self) -> None:
         logger.debug(f"Running {self.__class__.__name__} execute().")

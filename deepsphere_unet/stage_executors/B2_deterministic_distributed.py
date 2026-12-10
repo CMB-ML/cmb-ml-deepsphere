@@ -76,28 +76,28 @@ class ModelTrainer(BaseDeepSphereModelExecutor):
 
         model_precision = "float"
         self.dtype = self.dtype_mapping[model_precision]
-        self.choose_device(cfg.model.deepsphere.train.device)
+        self.choose_device(cfg.model.train.device)
         if self.device == "mps":  # MPS is not supported for sparse models
             logger.info(f"MPS is not supported for sparse models. Using CPU.")
             self.choose_device("cpu")
 
-        self.gradient_checkpointing = cfg.model.deepsphere.train.gradient_checkpointing
-        self.mixed_precision = cfg.model.deepsphere.train.mixed_precision
-        self.lr = cfg.model.deepsphere.train.learning_rate
-        self.n_epochs = cfg.model.deepsphere.train.n_epochs
-        self.batch_size = cfg.model.deepsphere.train.batch_size
-        self.checkpoint = cfg.model.deepsphere.train.checkpoint_every
-        self.extra_check = cfg.model.deepsphere.train.extra_check
+        self.gradient_checkpointing = cfg.model.train.gradient_checkpointing
+        self.mixed_precision = cfg.model.train.mixed_precision
+        self.lr = cfg.model.train.learning_rate
+        self.n_epochs = cfg.model.train.n_epochs
+        self.batch_size = cfg.model.train.batch_size
+        self.checkpoint = cfg.model.train.checkpoint_every
+        self.extra_check = cfg.model.train.extra_check
 
-        self.restart_epoch = cfg.model.deepsphere.train.restart_epoch
-        self.start_valid = cfg.model.deepsphere.train.start_valid
+        self.restart_epoch = cfg.model.train.restart_epoch
+        self.start_valid = cfg.model.train.start_valid
 
         self.modelTracker = ModelTracker()
         if self.rank == 0:
             self.record_header = self.modelTracker.to_track + ["combined_loss"]
             self.out_loss_record.write(data=self.record_header)
 
-        self.show_mem_stats = cfg.model.deepsphere.train.show_mem_stats
+        self.show_mem_stats = cfg.model.train.show_mem_stats
 
     def execute(self) -> None:
         pass
@@ -437,7 +437,7 @@ class DistributedDeterministicExecutor(BaseDeepSphereModelExecutor):
         super().__init__(cfg, stage_str="train")
 
         self.cfg = cfg
-        self.world_size = cfg.model.deepsphere.train.n_gpus
+        self.world_size = cfg.model.train.n_gpus
 
     def execute(self) -> None:
         try:

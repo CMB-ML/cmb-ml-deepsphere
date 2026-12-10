@@ -7,7 +7,9 @@ import torch
 from deepsphere_unet.deepsphere.deterministic_unet import SphericalUNet
 from deepsphere_unet.deepsphere.bayesian_unet import BayesianSphericalUNet
 
+from cmbml.core import Asset
 from cmbml.core.asset_handlers import Config
+from deepsphere_unet.laplacian_handler import LaplacianHandler  # Import for typing hint
 from cmbml.torch.pytorch_executor_base import BasePyTorchModelExecutor
 from cmbml.sim_stats.utils.transforms import make_map_transforms
 
@@ -15,11 +17,11 @@ from cmbml.sim_stats.utils.transforms import make_map_transforms
 logger = logging.getLogger(__name__)
 
 
-def get_precomputed_laplacian_path(executor, cfg):
-    if not cfg.model.deepsphere.network.use_precomputed_laplacians:
+def get_precomputed_laplacian_path(laplacian_asset: Asset, cfg):
+    if not cfg.model.network.use_precomputed_laplacians:
         return None
 
-    path = executor.assets_in["laplacians"].path
+    path = laplacian_asset.path
 
     if not path.is_file():
         raise FileNotFoundError(
@@ -36,19 +38,25 @@ class BaseDeepSphereModelExecutor(BasePyTorchModelExecutor):
     def __init__(self, cfg: DictConfig, stage_str) -> None:
         super().__init__(cfg, stage_str)
 
-        # self.nside = cfg.scenario.nside
-        self.in_scalar_stats = self.assets_in["scalar_stats"]
-        in_scalar_stats_handler: Config
+        # Input assets: graph geometry is shared by all deterministic stages.
+        self.in_laplacians: Asset = self.assets_in["laplacians"]
+        in_laplacians_handler: LaplacianHandler
+        # Only training and prediction consume normalization statistics.
+        if stage_str in ("train", "predict"):
+            if cfg.pipeline.data_preprocess.ordering != "NESTED":
+                raise ValueError("DeepSphere requires NESTED preprocessed maps.")
+            self.in_scalar_stats: Asset = self.assets_in["scalar_stats"]
+            in_scalar_stats_handler: Config
 
-        self.scaling = cfg.model.deepsphere.scaling
+        self.scaling = cfg.model.scaling
 
         input_channels = cfg.scenario.detector_freqs
-        depth = cfg.model.deepsphere.network.depth
-        encoder_channels = cfg.model.deepsphere.network.encoder_channels
-        bottleneck_channels = cfg.model.deepsphere.network.bottleneck_channels
-        decoder_channels = cfg.model.deepsphere.network.decoder_channels
-        laplacian_type = cfg.model.deepsphere.network.laplacian_type
-        kernel_size = cfg.model.deepsphere.network.kernel_size
+        depth = cfg.model.network.depth
+        encoder_channels = cfg.model.network.encoder_channels
+        bottleneck_channels = cfg.model.network.bottleneck_channels
+        decoder_channels = cfg.model.network.decoder_channels
+        laplacian_type = cfg.model.network.laplacian_type
+        kernel_size = cfg.model.network.kernel_size
 
         input_c = len(input_channels)
 
@@ -61,7 +69,7 @@ class BaseDeepSphereModelExecutor(BasePyTorchModelExecutor):
             decoder_channels=decoder_channels,
             laplacian_type=laplacian_type,
             kernel_size=kernel_size,
-            laps=get_precomputed_laplacian_path(self, cfg),
+            laps=get_precomputed_laplacian_path(self.in_laplacians, cfg),
         )
 
     def build_transforms(self):
@@ -95,18 +103,21 @@ class BayesianDeepSphereModelExecutor(BasePyTorchModelExecutor):
     def __init__(self, cfg: DictConfig, stage_str) -> None:
         super().__init__(cfg, stage_str)
 
+        self.in_laplacians: Asset = self.assets_in["laplacians"]
+        in_laplacians_handler: LaplacianHandler
+
         nside = cfg.scenario.nside
         npix = hp.nside2npix(nside)
 
         input_channels = cfg.scenario.detector_freqs
-        depth = cfg.model.deepsphere.network.depth
-        laplacian_type = cfg.model.deepsphere.network.laplacian_type
-        kernel_size = cfg.model.deepsphere.network.kernel_size
-        encoder_channels = cfg.model.deepsphere.network.encoder_channels
-        bottleneck_channels = cfg.model.deepsphere.network.bottleneck_channels
-        decoder_channels = cfg.model.deepsphere.network.decoder_channels
-        tau = cfg.model.deepsphere.network.tau
-        length_scale = cfg.model.deepsphere.network.length_scale
+        depth = cfg.model.network.depth
+        laplacian_type = cfg.model.network.laplacian_type
+        kernel_size = cfg.model.network.kernel_size
+        encoder_channels = cfg.model.network.encoder_channels
+        bottleneck_channels = cfg.model.network.bottleneck_channels
+        decoder_channels = cfg.model.network.decoder_channels
+        tau = cfg.model.network.tau
+        length_scale = cfg.model.network.length_scale
 
         if cfg.splits.name == "1-1" or cfg.splits.name == "1-10":
             train_length = cfg.splits.Test.n_sims
@@ -127,7 +138,7 @@ class BayesianDeepSphereModelExecutor(BasePyTorchModelExecutor):
             kernel_size=kernel_size,
             weight_regularizer=weight_regularizer,
             dropout_regularizer=dropout_regularizer,
-            laps=get_precomputed_laplacian_path(self, cfg),
+            laps=get_precomputed_laplacian_path(self.in_laplacians, cfg),
         )
 
     def try_model(self, model):

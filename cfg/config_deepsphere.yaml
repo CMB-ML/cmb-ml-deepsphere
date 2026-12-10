@@ -6,13 +6,16 @@ defaults:
   - splits         : all  # If you aren't getting as many results as expected, check n_infer_cap as well
   - model          : basic_deepsphere
   - model/analysis : basic_analysis
+  - model/analysis/beam_type: deepsphere_beam
   - override hydra/job_logging: custom_log
   - _self_
 
 # dataset_name: CMML_Dataset
 # When creating multiple datasets, using interpolation like this may be easier:
 dataset_name       : ${scenario.map_fields}_${scenario.nside}_${splits.name}_UnifWMAP_Wide_v1
-working_dir        : "DeepSphere/"
+working_dir        : "DeepSphere_Standard_B${model.train.batch_size}/"
+prep_working_dir   : "deepsphere_prep/"
+model_num          : 1
 fig_model_name     : DeepSphere
 hydra:
   run:

@@ -78,32 +78,32 @@ class ModelTrainer(BayesianDeepSphereModelExecutor):
 
         model_precision = "float"
         self.dtype = self.dtype_mapping[model_precision]
-        self.choose_device(cfg.model.deepsphere.train_bayesian.device)
+        self.choose_device(cfg.model.train_bayesian.device)
         if self.device == "mps":  # MPS is not supported for sparse models
             logger.info(f"MPS is not supported for sparse models. Using CPU.")
             self.choose_device("cpu")
 
         self.gradient_checkpointing = (
-            cfg.model.deepsphere.train_bayesian.gradient_checkpointing
+            cfg.model.train_bayesian.gradient_checkpointing
         )
-        self.mixed_precision = cfg.model.deepsphere.train_bayesian.mixed_precision
+        self.mixed_precision = cfg.model.train_bayesian.mixed_precision
 
-        self.lr = cfg.model.deepsphere.train_bayesian.learning_rate
-        self.n_epochs = cfg.model.deepsphere.train_bayesian.n_epochs
-        self.batch_size = cfg.model.deepsphere.train_bayesian.batch_size
+        self.lr = cfg.model.train_bayesian.learning_rate
+        self.n_epochs = cfg.model.train_bayesian.n_epochs
+        self.batch_size = cfg.model.train_bayesian.batch_size
 
-        self.checkpoint = cfg.model.deepsphere.train.checkpoint_every
-        self.extra_check = cfg.model.deepsphere.train.extra_check
+        self.checkpoint = cfg.model.train.checkpoint_every
+        self.extra_check = cfg.model.train.extra_check
 
-        self.restart_epoch = cfg.model.deepsphere.train_bayesian.restart_epoch
-        self.start_valid = cfg.model.deepsphere.train_bayesian.start_valid
+        self.restart_epoch = cfg.model.train_bayesian.restart_epoch
+        self.start_valid = cfg.model.train_bayesian.start_valid
 
         self.modelTracker = ModelTracker()
         if self.rank == 0:
             self.record_header = self.modelTracker.to_track + ["combined_loss"]
             self.out_loss_record.write(data=self.record_header)
 
-        self.show_mem_stats = cfg.model.deepsphere.train_bayesian.show_mem_stats
+        self.show_mem_stats = cfg.model.train_bayesian.show_mem_stats
 
     def execute(self) -> None:
         pass
@@ -490,7 +490,7 @@ class DistributedBayesianExecutor(BayesianDeepSphereModelExecutor):
         super().__init__(cfg, stage_str="train")
 
         self.cfg = cfg
-        self.world_size = cfg.model.deepsphere.train_bayesian.n_gpus
+        self.world_size = cfg.model.train_bayesian.n_gpus
 
     def execute(self) -> None:
         try:

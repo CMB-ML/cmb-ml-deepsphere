@@ -10,3 +10,6 @@ defaults:
 bundle_pred:
   assets_in:
     ps: {stage: make_pred_ps, orig_name: auto_pred}
+
+check_preprocessing:
+  scaling: ${model.scaling}
