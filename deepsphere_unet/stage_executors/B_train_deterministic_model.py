@@ -252,8 +252,6 @@ class DeterministicTrainingExecutor(BaseDeepSphereModelExecutor):
         if torch.device(self.device).type == "mps":  # Sparse models do not support MPS.
             logger.info("MPS is not supported for sparse models. Using CPU.")
             self.choose_device("cpu")
-        if self.show_mem_stats and torch.device(self.device).type == "cuda":
-            torch.cuda.reset_peak_memory_stats(self.device)
         logger.info("%s, lr=%g, scheduler=%s, batch size=%d, epochs=%d",
                     self.optimizer_name, self.lr_init, self.scheduler_kind, self.batch_size, self.n_epochs)
         random.seed(self.train_seed)
@@ -268,6 +266,9 @@ class DeterministicTrainingExecutor(BaseDeepSphereModelExecutor):
             with self.name_tracker.set_context("model_num", self.model_num):
                 self.in_initial_model.read(model=model, strict=True)
         model = model.to(device=self.device, dtype=self.dtype)
+        # Reset only after the model transfer initializes the CUDA allocator.
+        if self.show_mem_stats and torch.device(self.device).type == "cuda":
+            torch.cuda.reset_peak_memory_stats(self.device)
         if self.gradient_checkpointing:
             model.enable_gradient_checkpointing()
             logger.info("Gradient checkpointing is enabled.")
